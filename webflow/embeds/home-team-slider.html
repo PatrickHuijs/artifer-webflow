@@ -1,14 +1,20 @@
 <!-- TEAM SLIDER (Home): CSS for this section. Script: src/home/team-slider.js in github.com/PatrickHuijs/artifer-webflow -->
 <style>
-[data-team="track"][data-team-dragging] {
-  cursor: grabbing;
-}
 [data-team="track"] img {
   -webkit-user-drag: none;
 }
-/* Static state (set by the script when every person fits in view): no arrows */
+/* Static state (set by the script when every person fits in view): no arrows, normal cursor */
 [data-team-static] .team_arrows {
   display: none;
+}
+[data-team-static] .team_viewport {
+  cursor: auto;
+}
+/* Custom cursor (small yellow arrow square, script: src/home/team-cursor.js). The class holds the look and the hidden state;
+   the script sets data-state="visible" while a mouse is over the slider. The viewport hides the default cursor (cursor: none on the class) */
+.team_cursor[data-state="visible" i] {
+  opacity: 1;
+  scale: 1;
 }
 /* The viewport clips the sliding row on the sides only (clip-path on the class), so the portrait frame corners on the top and
    bottom lines stay whole. Horizontal page overflow is clipped by .page-wrapper.
@@ -31,7 +37,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .team_hiring-mark,
-  .team_hiring-fill {
+  .team_hiring-fill,
+  .team_cursor {
     transition: none !important;
   }
 }

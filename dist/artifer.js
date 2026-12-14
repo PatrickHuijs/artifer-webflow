@@ -1208,7 +1208,7 @@ try {
   TEAM SLIDER (Home). The CSS for this section lives in the section's embed in Webflow.
        Hooks: [data-team="component|track|item|prev|next"]. Loops through the Team CMS items (Show on Home, sorted by Order).
        Desktop shows five slots: the hiring card plus four people. Only when there are more people than visible slots does the row loop
-       (arrows step one portrait, drag by hand, autoplay every 3s, pauses on hover, while dragging, off-screen and in a hidden tab).
+       (arrows and a click on the row step one portrait, drag by hand, autoplay every 3s, pauses on hover, while dragging, off-screen and in a hidden tab).
        With four people or fewer it stays static: no clones, no autoplay, no drag, arrows hidden ([data-team-static] on the section).
        Needs GSAP (Site settings > Head). Arrow hover and the hiring card button hover ([data-button-hover]) live in Global Custom Code > Components.
 */
@@ -1324,8 +1324,9 @@ try {
     }
 
     // Drag by hand (mouse and touch): the row follows the pointer; past 60px it moves on, else it snaps back
-    var startX = 0, startY = 0, baseX = 0, dx = 0, pointerId = null, axis = null;
+    var startX = 0, startY = 0, baseX = 0, dx = 0, pointerId = null, axis = null, wasDragged = false;
     viewport.addEventListener('pointerdown', function (e) {
+      wasDragged = false;
       if (isStatic || e.button !== 0) return;
       finish();
       pointerId = e.pointerId;
@@ -1343,6 +1344,7 @@ try {
         axis = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
         if (axis === 'x') {
           dragging = true;
+          wasDragged = true;
           track.setAttribute('data-team-dragging', '');
           try { viewport.setPointerCapture(e.pointerId); } catch (err) {}
           restart();
@@ -1376,6 +1378,13 @@ try {
       }
       restart();
     }
+    // A plain click on the row (not a drag, not on a link) moves it on by one portrait, like the right arrow and the cursor promise
+    viewport.addEventListener('click', function (e) {
+      if (isStatic || wasDragged || e.button !== 0) return;
+      if (e.target.closest && e.target.closest('a, button')) return;
+      step(1);
+      restart();
+    });
     viewport.addEventListener('pointerup', endDrag);
     viewport.addEventListener('pointercancel', endDrag);
 
@@ -1394,6 +1403,65 @@ try {
   else init();
 })();
 } catch (e) { console.error("[artifer] home/team-slider", e); }
+
+/* ===== home/team-cursor ===== */
+try {
+/*
+  TEAM CURSOR (Home): a small yellow square with an arrow to the right follows the mouse over the team slider and replaces the default cursor,
+       so people know they can click (or drag) to move the row on. Look, size and hidden state live on the class .team_cursor in Webflow;
+       the viewport hides the default cursor (cursor: none on .team_viewport). This script only moves the element and sets data-state="visible".
+       Hooks: [data-team="cursor"] (inside the slider component), [data-team="track"]. Mouse only (hover and fine pointer); not shown in the static state
+       ([data-team-static] on the section, when every person fits in view). Needs GSAP (Site settings > Head). Click to advance lives in team-slider.js.
+*/
+(function () {
+  function init() {
+    var root = document.querySelector('[data-team="component"]');
+    if (!root || root.hasAttribute('data-team-cursor-ready') || !window.gsap) return;
+    var cursor = root.querySelector('[data-team="cursor"]');
+    var track = root.querySelector('[data-team="track"]');
+    if (!cursor || !track) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    root.setAttribute('data-team-cursor-ready', '');
+
+    var gsap = window.gsap;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var viewport = track.closest('.team_viewport') || track.parentElement;
+    var scope = root.closest('section') || document.body;
+
+    // The element is fixed at the top left of the screen; the script moves it. Centered on the pointer
+    gsap.set(cursor, { xPercent: -50, yPercent: -50 });
+    var moveX = gsap.quickTo(cursor, 'x', { duration: reduce ? 0 : 0.25, ease: 'power3.out' });
+    var moveY = gsap.quickTo(cursor, 'y', { duration: reduce ? 0 : 0.25, ease: 'power3.out' });
+
+    function isStatic() { return scope.hasAttribute('data-team-static'); }
+    function show() { cursor.setAttribute('data-state', 'visible'); }
+    function hide() { cursor.removeAttribute('data-state'); }
+
+    viewport.addEventListener('pointerenter', function (e) {
+      if (e.pointerType !== 'mouse' || isStatic()) return;
+      // Start on the pointer, so it does not fly in from the corner
+      gsap.set(cursor, { x: e.clientX, y: e.clientY });
+      show();
+    });
+    viewport.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      if (isStatic()) { hide(); return; }
+      if (cursor.getAttribute('data-state') !== 'visible') {
+        gsap.set(cursor, { x: e.clientX, y: e.clientY });
+        show();
+      }
+      moveX(e.clientX);
+      moveY(e.clientY);
+    });
+    viewport.addEventListener('pointerleave', hide);
+    // The page scrolls under a still mouse (Lenis): keep the square on the pointer's side of things, and hide it when the tab loses focus
+    window.addEventListener('blur', hide);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+} catch (e) { console.error("[artifer] home/team-cursor", e); }
 
 /* ===== home/insights-grid-parallax ===== */
 try {

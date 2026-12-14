@@ -67,6 +67,7 @@ Every module starts itself and does nothing when its hooks are not on the page. 
 | `home/testimonials-slider.js` | Testimonials slider | `[data-testimonials]` |
 | `home/how-we-work-steps.js` | Pinned steps in "How we work" | `[data-number-rows]` |
 | `home/team-slider.js` | Team slider | `[data-team]` |
+| `home/team-cursor.js` | Yellow arrow square that replaces the cursor over the team slider | `[data-team="cursor"]` |
 | `home/insights-grid-parallax.js` | Image drift in the insights grid | `[data-insights]` |
 | `dither-wave/site.js` | Mounts the dither wave on a canvas when it comes near the screen | `canvas[data-dither-wave]` |
 

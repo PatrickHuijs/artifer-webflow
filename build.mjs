@@ -19,6 +19,7 @@ const MODULES = [
   'home/testimonials-slider',
   'home/how-we-work-steps',
   'home/team-slider',
+  'home/team-cursor',
   'home/insights-grid-parallax',
   // Sitewide
   'site/lenis-scroll',
