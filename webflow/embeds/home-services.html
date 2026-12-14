@@ -1,0 +1,11 @@
+<!-- SERVICES (Home): CSS for this section. Script: src/home/services.js in github.com/PatrickHuijs/artifer-webflow -->
+<style>
+[data-services="media" i][data-active="true"] { opacity: 1; }
+.wf-design-mode .services_dots + [data-services="media" i] { opacity: 1; }
+[data-services="media" i][data-lottie-state="ready" i] .services_poster { visibility: hidden; }
+[data-services="media" i][data-lottie-state="ready" i] .services_lottie { opacity: 1; }
+[data-services="component" i] [data-services="item" i][data-active="false"] { opacity: 0.3; }
+@media (prefers-reduced-motion: reduce) {
+  [data-services="media" i], [data-services="component" i] [data-services="item" i] { transition: none; }
+}
+</style>

@@ -1,0 +1,12 @@
+<!-- LOADER: skip check before first paint (once per session, reduced motion). Add ?loader to the URL to force it, ?noloader to skip it (for speed tests without the intro). Script: src/home/loader.js in github.com/PatrickHuijs/artifer-webflow -->
+<script>
+(function () {
+  try {
+    var force = /[?&]loader\b/.test(location.search);
+    var off = /[?&]noloader\b/.test(location.search);
+    var seen = sessionStorage.getItem('artifer-loader-seen');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if ((seen && !force) || reduce || off) document.documentElement.classList.add('is-loader-skip');
+  } catch (e) {}
+})();
+</script>

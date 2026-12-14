@@ -1,0 +1,13 @@
+{
+  "name": "artifer-webflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Custom JavaScript for the Artifer website (Webflow). Built into one bundle and served through jsDelivr.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

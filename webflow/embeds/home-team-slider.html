@@ -1,0 +1,38 @@
+<!-- TEAM SLIDER (Home): CSS for this section. Script: src/home/team-slider.js in github.com/PatrickHuijs/artifer-webflow -->
+<style>
+[data-team="track"][data-team-dragging] {
+  cursor: grabbing;
+}
+[data-team="track"] img {
+  -webkit-user-drag: none;
+}
+/* Static state (set by the script when every person fits in view): no arrows */
+[data-team-static] .team_arrows {
+  display: none;
+}
+/* The viewport clips the sliding row on the sides only (clip-path on the class), so the portrait frame corners on the top and
+   bottom lines stay whole. Horizontal page overflow is clipped by .page-wrapper.
+   It reaches one divider line (Layout variable line/width-default) past the frame box, so the last portrait's line lies on the frame line */
+.team_viewport {
+  margin-right: calc(-1 * var(--_layout---line--width-default));
+}
+@supports (width: round(down, 1px, 1px)) {
+  .team_viewport {
+    margin-right: calc(-1 * var(--line-snap-default));
+  }
+}
+/* Hiring card: the whole card is the link (.team_hiring-link overlay). On hover the + mark scales up and the yellow fill scales in
+   (both transitions live on the classes .team_hiring-mark and .team_hiring-fill) */
+.team_hiring:is(:hover, :focus-within) .team_hiring-mark {
+  scale: 1.5;
+}
+.team_hiring:is(:hover, :focus-within) .team_hiring-fill {
+  scale: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .team_hiring-mark,
+  .team_hiring-fill {
+    transition: none !important;
+  }
+}
+</style>

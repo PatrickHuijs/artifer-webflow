@@ -1,0 +1,54 @@
+<!-- HOW WE WORK STEPS (Home): CSS for this section. Script: src/home/how-we-work-steps.js in github.com/PatrickHuijs/artifer-webflow -->
+<style>
+[data-number-rows-mode="scroll"] [data-number-row="item"] {
+  min-height: 0;
+}
+[data-number-rows-mode="scroll"] [data-number-row="item"]:not([data-number-row-state="open"]) .number-row_body {
+  grid-template-rows: 0fr;
+}
+[data-number-rows-mode="scroll"] [data-number-row="item"]:not([data-number-row-state="open"]) .number-row_content {
+  padding-bottom: 0;
+}
+[data-number-rows-mode="scroll"] [data-number-row="item"][data-number-row-state="open"] {
+  min-height: 15.375rem;
+  /* The open row grows to the bottom of the list (the list stretches to the left column), so its lines run to the section bottom */
+  flex-grow: 1;
+}
+/* Open row: the yellow square behind the number (.number-row_square, container/accent, 0.5rem inside the number box) scales up
+   from its centre, like Button Main. Base values and transition live on the class; the number stays text/primary and is nudged
+   down 0.11em on its class so the digits sit optically centred in the square */
+[data-number-row-state="open"] .number-row_square {
+  transform: scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .number-row_square {
+    transition: none !important;
+  }
+}
+/* While pinned the section fills the screen: the top and bottom spacer rows grow so the frame lines run through */
+[data-number-rows-section] {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+[data-number-rows-section] > .frame_row:first-child,
+[data-number-rows-section] > .frame_row:last-child {
+  flex: 1 1 auto;
+  display: flex;
+}
+[data-number-rows-section] > .frame_row:first-child > .frame_box,
+[data-number-rows-section] > .frame_row:last-child > .frame_box {
+  flex: 1 1 auto;
+}
+/* Clickable rows while the steps are scroll-driven */
+[data-number-rows-mode="scroll"] [data-number-row="item"] {
+  cursor: pointer;
+}
+[data-number-rows-mode="scroll"] [data-number-row="item"][data-number-row-state="open"] {
+  cursor: default;
+}
+[data-number-rows-measuring] *,
+[data-number-rows-measuring] {
+  transition: none !important;
+}
+</style>
