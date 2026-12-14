@@ -2077,289 +2077,6 @@ try {
 })();
 } catch (e) { console.error("[artifer] site/logo-wall-cycle", e); }
 
-/* ===== site/accordion ===== */
-try {
-/* ACCORDION: open/close for Accordion components. Hooks: [data-accordion=item|toggle|content]. First item per list opens. CSS: Global Custom Code > Custom */
-(function () {
-  if (window.__phAccordion) return;
-  window.__phAccordion = true;
-  function set(item, open) {
-    item.setAttribute('data-accordion-state', open ? 'open' : 'closed');
-    var t = item.querySelector('[data-accordion="toggle" i]'),
-      c = item.querySelector('[data-accordion="content" i]');
-    if (t) t.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (c) {
-      c.setAttribute('aria-hidden', open ? 'false' : 'true');
-      if ('inert' in c) c.inert = !open;
-    }
-  }
-  function init() {
-    var items = [].slice.call(document.querySelectorAll('[data-accordion="item" i]'));
-    var groups = new Map();
-    items.forEach(function (item, i) {
-      var t = item.querySelector('[data-accordion="toggle" i]'),
-        c = item.querySelector('[data-accordion="content" i]');
-      if (!t || !c) return;
-      if (!c.id) c.id = 'accordion-content-' + (i + 1);
-      t.setAttribute('aria-controls', c.id);
-      var g = item.closest('.w-dyn-items') || item.parentElement;
-      if (!groups.has(g)) groups.set(g, item);
-      set(item, groups.get(g) === item);
-      t.addEventListener('click', function () {
-        var open = (item.getAttribute('data-accordion-state') || '').toLowerCase() === 'open';
-        set(item, !open);
-      });
-    });
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
-})();
-} catch (e) { console.error("[artifer] site/accordion", e); }
-
-/* ===== site/footer-parallax ===== */
-try {
-/* FOOTER PARALLAX (Osmo Supply) + NAV HIDE. Hooks: [data-footer-parallax], [data-footer-parallax-inner], [data-footer-parallax-dark]; sets [data-nav-hidden] on [data-nav="component"] while the footer is in view (CSS: Global Custom Code > Nav). Parallax skipped with prefers-reduced-motion. Refreshes ScrollTrigger when the page height changes */
-(function () {
-  function init() {
-    if (!window.gsap || !window.ScrollTrigger) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const nav = document.querySelector('[data-nav="component" i]');
-
-    document.querySelectorAll('[data-footer-parallax]').forEach((el) => {
-      if (el.dataset.footerParallaxInit) return;
-      el.dataset.footerParallaxInit = 'true';
-
-      if (nav) {
-        ScrollTrigger.create({
-          trigger: el,
-          start: 'top bottom',
-          end: 'bottom top',
-          onToggle: (self) => nav.setAttribute('data-nav-hidden', self.isActive ? 'true' : 'false'),
-        });
-      }
-      if (reduce) return;
-
-      const tl = gsap.timeline({
-        scrollTrigger: { trigger: el, start: 'clamp(top bottom)', end: 'clamp(top top)', scrub: true },
-      });
-      const inner = el.querySelector('[data-footer-parallax-inner]');
-      const dark = el.querySelector('[data-footer-parallax-dark]');
-      if (inner) tl.from(inner, { yPercent: -25, ease: 'linear' });
-      if (dark) tl.from(dark, { opacity: 0.5, ease: 'linear' }, '<');
-    });
-
-    if (window.ResizeObserver && !window.__phStRefresh) {
-      window.__phStRefresh = true;
-      let timer;
-      new ResizeObserver(() => {
-        clearTimeout(timer);
-        timer = setTimeout(() => ScrollTrigger.refresh(), 200);
-      }).observe(document.body);
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
-})();
-} catch (e) { console.error("[artifer] site/footer-parallax", e); }
-
-/* ===== site/nav-theme ===== */
-try {
-/* NAV THEME: (1) data-nav-top="true" on .nav_component while the page sits at the very top (Nav embed hides the nav's bottom line then, when the first section draws its own top line). (2) A nav instance with a variant (Dark on Home) drops that variant once the first section has scrolled out from under it, so it turns Light; scrolling back up brings Dark back. Colour transitions live on .nav_component. Needs GSAP + ScrollTrigger (Head) */
-(function () {
-  function init() {
-    var n = document.querySelector('.nav_component'),
-      h = document.querySelector('.main-wrapper > *');
-    if (!n) return;
-    function top() {
-      var t = window.scrollY < 1 ? 'true' : 'false';
-      if (n.getAttribute('data-nav-top') !== t) n.setAttribute('data-nav-top', t);
-    }
-    top();
-    window.addEventListener('scroll', top, { passive: true });
-    if (!h || !window.gsap || !window.ScrollTrigger) return;
-    var v = [].filter.call(n.classList, function (c) {
-      return c.indexOf('w-variant-') === 0;
-    });
-    if (!v.length) return;
-    gsap.registerPlugin(ScrollTrigger);
-    ScrollTrigger.create({
-      trigger: h,
-      start: function () {
-        return 'bottom ' + n.offsetHeight;
-      },
-      end: 'max',
-      onEnter: function () {
-        v.forEach(function (c) {
-          n.classList.remove(c);
-        });
-      },
-      onLeaveBack: function () {
-        v.forEach(function (c) {
-          n.classList.add(c);
-        });
-      },
-    });
-  }
-  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
-})();
-} catch (e) { console.error("[artifer] site/nav-theme", e); }
-
-/* ===== site/nav-label-scramble ===== */
-try {
-/* NAV LABEL SCRAMBLE 1.0.0
-   Mobile menu button: when the menu opens, the label scrambles from "Menu" to "Close"; when it closes, back to "Menu".
-   Same scramble as Button Main (GSAP ScrambleText, upper-case letters, 0.4s, all letters resolve together).
-   Watches aria-expanded on [data-nav="toggle"] (set by the NAV script),
-   labels [data-nav-label="open|close"] (the swap itself is CSS in Global Custom Code > Nav). Off with prefers-reduced-motion. */
-(function () {
-  function init() {
-    var toggle = document.querySelector('[data-nav="toggle" i]');
-    if (!toggle || !window.gsap || !window.ScrambleTextPlugin) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    gsap.registerPlugin(ScrambleTextPlugin);
-
-    var openLabel = toggle.querySelector('[data-nav-label="open" i]');
-    var closeLabel = toggle.querySelector('[data-nav-label="close" i]');
-    if (!openLabel || !closeLabel) return;
-    var openText = openLabel.textContent;
-    var closeText = closeLabel.textContent;
-    var last = toggle.getAttribute('aria-expanded');
-
-    new MutationObserver(function () {
-      var now = toggle.getAttribute('aria-expanded');
-      if (now === last) return;
-      last = now;
-      var isOpen = now === 'true';
-      var el = isOpen ? closeLabel : openLabel;
-      gsap.killTweensOf([openLabel, closeLabel]);
-      openLabel.textContent = openText;
-      closeLabel.textContent = closeText;
-      el.textContent = isOpen ? openText : closeText;
-      gsap.to(el, {
-        duration: 0.4,
-        scrambleText: { text: isOpen ? closeText : openText, chars: 'upperCase', revealDelay: 0.35, speed: 1 }
-      });
-    }).observe(toggle, { attributes: true, attributeFilter: ['aria-expanded'] });
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
-})();
-} catch (e) { console.error("[artifer] site/nav-label-scramble", e); }
-
-/* ===== site/pixel-reveal ===== */
-try {
-/* PIXEL REVEAL 1.2.0: Card / Portrait. Hook: canvas [data-pixel-reveal] in the card's image. Pixels (colour = canvas CSS color) appear bottom-first, vanish again.
-   Active slide: in the team slider (.team_viewport) the card at the left of the row (the one covering a line at 15% of the slider width;
-   on mobile that is the visible slide) keeps its pixels; hovering it in and out doesn't change that. Other cards show the pixels on mouse hover only.
-   Cards added later by the slider (clones) are picked up by a MutationObserver. */
-(function(){
-var R=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function rnd(s){return function(){s=s*16807%2147483647;return(s-1)/2147483646}}
-function setup(c){
-var w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio||1,2),P=Math.max(6,Math.round(w/26)),S=Math.max(3,Math.round(P*.42)),r=rnd(7),px=[];
-c.width=w*d;c.height=h*d;
-for(var y=Math.round(P*.3);y<h;y+=P)for(var x=Math.round(P*.3);x<w;x+=P){var t=y/h,u=Math.max(0,(t-.3)/.7),q=r()<.12?P/2:0;if(r()<.006+.5*Math.pow(u,1.8))px.push([x+q,y,r()*.7+(1-t)*.3])}
-px.sort(function(a,b){return a[2]-b[2]});
-c._p={px:px,S:S,d:d,w:w,v:c._p?c._p.v:0,g:0,col:getComputedStyle(c).color};
-}
-function draw(c){var o=c._p,x=c.getContext('2d'),n=Math.round(o.px.length*o.v);x.setTransform(o.d,0,0,o.d,0,0);x.clearRect(0,0,c.width,c.height);x.fillStyle=o.col;for(var i=0;i<n;i++)x.fillRect(o.px[i][0],o.px[i][1],o.S,o.S)}
-function run(c){var o=c._p;if(o.raf)return;var l=performance.now();o.raf=requestAnimationFrame(function f(now){var dt=(now-l)/1e3;l=now;o.v=R?o.g:o.g?Math.min(1,o.v+dt/.4):Math.max(0,o.v-dt/.3);draw(c);o.raf=o.v!==o.g?requestAnimationFrame(f):0})}
-function sync(k){var c=k.querySelector('[data-pixel-reveal]');if(!c||!c.clientWidth)return;if(!c._p||c._p.w!==c.clientWidth)setup(c);c._p.g=k._act||k._hov?1:0;run(c)}
-function go(e,on){var k=e.target.closest&&e.target.closest('.portrait-card_component');if(!k||e.relatedTarget&&k.contains(e.relatedTarget))return;k._hov=on;sync(k)}
-document.addEventListener('mouseover',function(e){go(e,1)});
-document.addEventListener('mouseout',function(e){go(e,0)});
-function slider(){
-var vp=document.querySelector('.team_viewport');if(!vp||!('IntersectionObserver' in window))return;
-var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target._act=e.isIntersecting;sync(e.target)})},{root:vp,rootMargin:'0px -84% 0px -15%'});
-function scan(){vp.querySelectorAll('.portrait-card_component').forEach(function(k){io.observe(k)})}
-scan();new MutationObserver(scan).observe(vp,{childList:true,subtree:true});
-}
-if(document.readyState==='complete')slider();else addEventListener('load',slider);
-})();
-} catch (e) { console.error("[artifer] site/pixel-reveal", e); }
-
-/* ===== site/article-scrollbar ===== */
-try {
-/* ARTICLE SCROLLBAR 1.2.0
-   Desktop article pop-up: the native scrollbar is hidden (CSS) and a thin
-   reading-progress bar (.insight-article_thumb, created here inside .insight-popup_frame) runs along the bottom edge of the panel,
-   on top of the content: a small square at the bottom left at the top of the article, growing to the full width at the end.
-   1.1.0: horizontal along the bottom instead of vertical on the right. 1.2.0: progress bar (grows) instead of a moving thumb. CSS (look, desktop only, article type only) lives in
-   Global Custom Code > Custom. Thumb follows scroll, resize and content swaps (pop-up prev/next); hidden when the text fits. */
-(function () {
-  var SEL = '.insight-article_component';
-  var queued = false;
-
-  function thumbFor(panel) {
-    var frame = panel.parentElement;
-    if (!frame) return null;
-    var t = frame.querySelector(':scope > .insight-article_thumb');
-    if (!t) {
-      t = document.createElement('div');
-      t.className = 'insight-article_thumb';
-      t.setAttribute('aria-hidden', 'true');
-      frame.appendChild(t);
-    }
-    return t;
-  }
-
-  function update(panel) {
-    var t = thumbFor(panel);
-    if (!t) return;
-    var view = panel.clientHeight;
-    var full = panel.scrollHeight;
-    var track = panel.clientWidth;
-    if (!view || full <= view + 1) {
-      t.style.opacity = '0';
-      return;
-    }
-    var square = t.offsetHeight || 6;
-    var progress = Math.min(1, Math.max(0, panel.scrollTop / (full - view)));
-    t.style.width = (square + (track - square) * progress) + 'px';
-    t.style.transform = 'translateX(' + panel.offsetLeft + 'px)';
-    t.style.opacity = '';
-  }
-
-  var ro = 'ResizeObserver' in window ? new ResizeObserver(function (entries) {
-    entries.forEach(function (e) { update(e.target.closest(SEL) || e.target); });
-  }) : null;
-
-  function scan() {
-    queued = false;
-    document.querySelectorAll(SEL).forEach(function (panel) {
-      if (ro) {
-        ro.observe(panel);
-        Array.prototype.forEach.call(panel.children, function (c) { ro.observe(c); });
-      }
-      update(panel);
-    });
-  }
-
-  function queue() {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(scan);
-  }
-
-  document.addEventListener('scroll', function (e) {
-    var el = e.target;
-    if (el && el.matches && el.matches(SEL)) update(el);
-  }, true);
-  window.addEventListener('resize', queue);
-  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-insight-state', 'data-insight-type'] });
-  scan();
-})();
-} catch (e) { console.error("[artifer] site/article-scrollbar", e); }
-
 /* ===== home/loader ===== */
 try {
 /*
@@ -2942,3 +2659,286 @@ try {
   }
 })();
 } catch (e) { console.error("[artifer] home/logo-sweep", e); }
+
+/* ===== site/accordion ===== */
+try {
+/* ACCORDION: open/close for Accordion components. Hooks: [data-accordion=item|toggle|content]. First item per list opens. CSS: Global Custom Code > Custom */
+(function () {
+  if (window.__phAccordion) return;
+  window.__phAccordion = true;
+  function set(item, open) {
+    item.setAttribute('data-accordion-state', open ? 'open' : 'closed');
+    var t = item.querySelector('[data-accordion="toggle" i]'),
+      c = item.querySelector('[data-accordion="content" i]');
+    if (t) t.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (c) {
+      c.setAttribute('aria-hidden', open ? 'false' : 'true');
+      if ('inert' in c) c.inert = !open;
+    }
+  }
+  function init() {
+    var items = [].slice.call(document.querySelectorAll('[data-accordion="item" i]'));
+    var groups = new Map();
+    items.forEach(function (item, i) {
+      var t = item.querySelector('[data-accordion="toggle" i]'),
+        c = item.querySelector('[data-accordion="content" i]');
+      if (!t || !c) return;
+      if (!c.id) c.id = 'accordion-content-' + (i + 1);
+      t.setAttribute('aria-controls', c.id);
+      var g = item.closest('.w-dyn-items') || item.parentElement;
+      if (!groups.has(g)) groups.set(g, item);
+      set(item, groups.get(g) === item);
+      t.addEventListener('click', function () {
+        var open = (item.getAttribute('data-accordion-state') || '').toLowerCase() === 'open';
+        set(item, !open);
+      });
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+} catch (e) { console.error("[artifer] site/accordion", e); }
+
+/* ===== site/footer-parallax ===== */
+try {
+/* FOOTER PARALLAX (Osmo Supply) + NAV HIDE. Hooks: [data-footer-parallax], [data-footer-parallax-inner], [data-footer-parallax-dark]; sets [data-nav-hidden] on [data-nav="component"] while the footer is in view (CSS: Global Custom Code > Nav). Parallax skipped with prefers-reduced-motion. Refreshes ScrollTrigger when the page height changes */
+(function () {
+  function init() {
+    if (!window.gsap || !window.ScrollTrigger) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const nav = document.querySelector('[data-nav="component" i]');
+
+    document.querySelectorAll('[data-footer-parallax]').forEach((el) => {
+      if (el.dataset.footerParallaxInit) return;
+      el.dataset.footerParallaxInit = 'true';
+
+      if (nav) {
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top bottom',
+          end: 'bottom top',
+          onToggle: (self) => nav.setAttribute('data-nav-hidden', self.isActive ? 'true' : 'false'),
+        });
+      }
+      if (reduce) return;
+
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: el, start: 'clamp(top bottom)', end: 'clamp(top top)', scrub: true },
+      });
+      const inner = el.querySelector('[data-footer-parallax-inner]');
+      const dark = el.querySelector('[data-footer-parallax-dark]');
+      if (inner) tl.from(inner, { yPercent: -25, ease: 'linear' });
+      if (dark) tl.from(dark, { opacity: 0.5, ease: 'linear' }, '<');
+    });
+
+    if (window.ResizeObserver && !window.__phStRefresh) {
+      window.__phStRefresh = true;
+      let timer;
+      new ResizeObserver(() => {
+        clearTimeout(timer);
+        timer = setTimeout(() => ScrollTrigger.refresh(), 200);
+      }).observe(document.body);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+} catch (e) { console.error("[artifer] site/footer-parallax", e); }
+
+/* ===== site/nav-theme ===== */
+try {
+/* NAV THEME: (1) data-nav-top="true" on .nav_component while the page sits at the very top (Nav embed hides the nav's bottom line then, when the first section draws its own top line). (2) A nav instance with a variant (Dark on Home) drops that variant once the first section has scrolled out from under it, so it turns Light; scrolling back up brings Dark back. Colour transitions live on .nav_component. Needs GSAP + ScrollTrigger (Head) */
+(function () {
+  function init() {
+    var n = document.querySelector('.nav_component'),
+      h = document.querySelector('.main-wrapper > *');
+    if (!n) return;
+    function top() {
+      var t = window.scrollY < 1 ? 'true' : 'false';
+      if (n.getAttribute('data-nav-top') !== t) n.setAttribute('data-nav-top', t);
+    }
+    top();
+    window.addEventListener('scroll', top, { passive: true });
+    if (!h || !window.gsap || !window.ScrollTrigger) return;
+    var v = [].filter.call(n.classList, function (c) {
+      return c.indexOf('w-variant-') === 0;
+    });
+    if (!v.length) return;
+    gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.create({
+      trigger: h,
+      start: function () {
+        return 'bottom ' + n.offsetHeight;
+      },
+      end: 'max',
+      onEnter: function () {
+        v.forEach(function (c) {
+          n.classList.remove(c);
+        });
+      },
+      onLeaveBack: function () {
+        v.forEach(function (c) {
+          n.classList.add(c);
+        });
+      },
+    });
+  }
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();
+})();
+} catch (e) { console.error("[artifer] site/nav-theme", e); }
+
+/* ===== site/nav-label-scramble ===== */
+try {
+/* NAV LABEL SCRAMBLE 1.0.0
+   Mobile menu button: when the menu opens, the label scrambles from "Menu" to "Close"; when it closes, back to "Menu".
+   Same scramble as Button Main (GSAP ScrambleText, upper-case letters, 0.4s, all letters resolve together).
+   Watches aria-expanded on [data-nav="toggle"] (set by the NAV script),
+   labels [data-nav-label="open|close"] (the swap itself is CSS in Global Custom Code > Nav). Off with prefers-reduced-motion. */
+(function () {
+  function init() {
+    var toggle = document.querySelector('[data-nav="toggle" i]');
+    if (!toggle || !window.gsap || !window.ScrambleTextPlugin) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.registerPlugin(ScrambleTextPlugin);
+
+    var openLabel = toggle.querySelector('[data-nav-label="open" i]');
+    var closeLabel = toggle.querySelector('[data-nav-label="close" i]');
+    if (!openLabel || !closeLabel) return;
+    var openText = openLabel.textContent;
+    var closeText = closeLabel.textContent;
+    var last = toggle.getAttribute('aria-expanded');
+
+    new MutationObserver(function () {
+      var now = toggle.getAttribute('aria-expanded');
+      if (now === last) return;
+      last = now;
+      var isOpen = now === 'true';
+      var el = isOpen ? closeLabel : openLabel;
+      gsap.killTweensOf([openLabel, closeLabel]);
+      openLabel.textContent = openText;
+      closeLabel.textContent = closeText;
+      el.textContent = isOpen ? openText : closeText;
+      gsap.to(el, {
+        duration: 0.4,
+        scrambleText: { text: isOpen ? closeText : openText, chars: 'upperCase', revealDelay: 0.35, speed: 1 }
+      });
+    }).observe(toggle, { attributes: true, attributeFilter: ['aria-expanded'] });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+} catch (e) { console.error("[artifer] site/nav-label-scramble", e); }
+
+/* ===== site/pixel-reveal ===== */
+try {
+/* PIXEL REVEAL 1.2.0: Card / Portrait. Hook: canvas [data-pixel-reveal] in the card's image. Pixels (colour = canvas CSS color) appear bottom-first, vanish again.
+   Active slide: in the team slider (.team_viewport) the card at the left of the row (the one covering a line at 15% of the slider width;
+   on mobile that is the visible slide) keeps its pixels; hovering it in and out doesn't change that. Other cards show the pixels on mouse hover only.
+   Cards added later by the slider (clones) are picked up by a MutationObserver. */
+(function(){
+var R=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rnd(s){return function(){s=s*16807%2147483647;return(s-1)/2147483646}}
+function setup(c){
+var w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio||1,2),P=Math.max(6,Math.round(w/26)),S=Math.max(3,Math.round(P*.42)),r=rnd(7),px=[];
+c.width=w*d;c.height=h*d;
+for(var y=Math.round(P*.3);y<h;y+=P)for(var x=Math.round(P*.3);x<w;x+=P){var t=y/h,u=Math.max(0,(t-.3)/.7),q=r()<.12?P/2:0;if(r()<.006+.5*Math.pow(u,1.8))px.push([x+q,y,r()*.7+(1-t)*.3])}
+px.sort(function(a,b){return a[2]-b[2]});
+c._p={px:px,S:S,d:d,w:w,v:c._p?c._p.v:0,g:0,col:getComputedStyle(c).color};
+}
+function draw(c){var o=c._p,x=c.getContext('2d'),n=Math.round(o.px.length*o.v);x.setTransform(o.d,0,0,o.d,0,0);x.clearRect(0,0,c.width,c.height);x.fillStyle=o.col;for(var i=0;i<n;i++)x.fillRect(o.px[i][0],o.px[i][1],o.S,o.S)}
+function run(c){var o=c._p;if(o.raf)return;var l=performance.now();o.raf=requestAnimationFrame(function f(now){var dt=(now-l)/1e3;l=now;o.v=R?o.g:o.g?Math.min(1,o.v+dt/.4):Math.max(0,o.v-dt/.3);draw(c);o.raf=o.v!==o.g?requestAnimationFrame(f):0})}
+function sync(k){var c=k.querySelector('[data-pixel-reveal]');if(!c||!c.clientWidth)return;if(!c._p||c._p.w!==c.clientWidth)setup(c);c._p.g=k._act||k._hov?1:0;run(c)}
+function go(e,on){var k=e.target.closest&&e.target.closest('.portrait-card_component');if(!k||e.relatedTarget&&k.contains(e.relatedTarget))return;k._hov=on;sync(k)}
+document.addEventListener('mouseover',function(e){go(e,1)});
+document.addEventListener('mouseout',function(e){go(e,0)});
+function slider(){
+var vp=document.querySelector('.team_viewport');if(!vp||!('IntersectionObserver' in window))return;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target._act=e.isIntersecting;sync(e.target)})},{root:vp,rootMargin:'0px -84% 0px -15%'});
+function scan(){vp.querySelectorAll('.portrait-card_component').forEach(function(k){io.observe(k)})}
+scan();new MutationObserver(scan).observe(vp,{childList:true,subtree:true});
+}
+if(document.readyState==='complete')slider();else addEventListener('load',slider);
+})();
+} catch (e) { console.error("[artifer] site/pixel-reveal", e); }
+
+/* ===== site/article-scrollbar ===== */
+try {
+/* ARTICLE SCROLLBAR 1.2.0
+   Desktop article pop-up: the native scrollbar is hidden (CSS) and a thin
+   reading-progress bar (.insight-article_thumb, created here inside .insight-popup_frame) runs along the bottom edge of the panel,
+   on top of the content: a small square at the bottom left at the top of the article, growing to the full width at the end.
+   1.1.0: horizontal along the bottom instead of vertical on the right. 1.2.0: progress bar (grows) instead of a moving thumb. CSS (look, desktop only, article type only) lives in
+   Global Custom Code > Custom. Thumb follows scroll, resize and content swaps (pop-up prev/next); hidden when the text fits. */
+(function () {
+  var SEL = '.insight-article_component';
+  var queued = false;
+
+  function thumbFor(panel) {
+    var frame = panel.parentElement;
+    if (!frame) return null;
+    var t = frame.querySelector(':scope > .insight-article_thumb');
+    if (!t) {
+      t = document.createElement('div');
+      t.className = 'insight-article_thumb';
+      t.setAttribute('aria-hidden', 'true');
+      frame.appendChild(t);
+    }
+    return t;
+  }
+
+  function update(panel) {
+    var t = thumbFor(panel);
+    if (!t) return;
+    var view = panel.clientHeight;
+    var full = panel.scrollHeight;
+    var track = panel.clientWidth;
+    if (!view || full <= view + 1) {
+      t.style.opacity = '0';
+      return;
+    }
+    var square = t.offsetHeight || 6;
+    var progress = Math.min(1, Math.max(0, panel.scrollTop / (full - view)));
+    t.style.width = (square + (track - square) * progress) + 'px';
+    t.style.transform = 'translateX(' + panel.offsetLeft + 'px)';
+    t.style.opacity = '';
+  }
+
+  var ro = 'ResizeObserver' in window ? new ResizeObserver(function (entries) {
+    entries.forEach(function (e) { update(e.target.closest(SEL) || e.target); });
+  }) : null;
+
+  function scan() {
+    queued = false;
+    document.querySelectorAll(SEL).forEach(function (panel) {
+      if (ro) {
+        ro.observe(panel);
+        Array.prototype.forEach.call(panel.children, function (c) { ro.observe(c); });
+      }
+      update(panel);
+    });
+  }
+
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(scan);
+  }
+
+  document.addEventListener('scroll', function (e) {
+    var el = e.target;
+    if (el && el.matches && el.matches(SEL)) update(el);
+  }, true);
+  window.addEventListener('resize', queue);
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-insight-state', 'data-insight-type'] });
+  scan();
+})();
+} catch (e) { console.error("[artifer] site/article-scrollbar", e); }

@@ -32,15 +32,16 @@ const MODULES = [
   'site/footer-copy',
   'site/button-scramble',
   'site/logo-wall-cycle',
+  // Home hero
+  'home/loader',
+  'home/logo-sweep',
+  // Sitewide
   'site/accordion',
   'site/footer-parallax',
   'site/nav-theme',
   'site/nav-label-scramble',
   'site/pixel-reveal',
   'site/article-scrollbar',
-  // Home hero
-  'home/loader',
-  'home/logo-sweep',
 ];
 
 const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
