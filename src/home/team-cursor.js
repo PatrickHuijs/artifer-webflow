@@ -1,6 +1,7 @@
 /*
-  TEAM CURSOR (Home): a small yellow square with an arrow to the right follows the mouse over the team slider and replaces the default cursor,
-       so people know they can click (or drag) to move the row on. Look, size and hidden state live on the class .team_cursor in Webflow;
+  TEAM CURSOR (Home): a small yellow square with an arrow follows the mouse over the team slider and replaces the default cursor,
+       so people know they can click (or drag) to move the row. Left half of the slider: arrow points left (click goes back); right half: arrow points right (click goes on).
+       The script sets data-direction="left|right" on the cursor; the arrow is flipped in the section's embed CSS. Look, size and hidden state live on the class .team_cursor in Webflow;
        the viewport hides the default cursor (cursor: none on .team_viewport). This script only moves the element and sets data-state="visible".
        Hooks: [data-team="cursor"] (inside the slider component), [data-team="track"]. Mouse only (hover and fine pointer); not shown in the static state
        ([data-team-static] on the section, when every person fits in view). Needs GSAP (Site settings > Head). Click to advance lives in team-slider.js.
@@ -27,12 +28,18 @@
 
     function isStatic() { return scope.hasAttribute('data-team-static'); }
     function show() { cursor.setAttribute('data-state', 'visible'); }
+    function aim(x) {
+      var r = viewport.getBoundingClientRect();
+      var dir = x < r.left + r.width / 2 ? 'left' : 'right';
+      if (cursor.getAttribute('data-direction') !== dir) cursor.setAttribute('data-direction', dir);
+    }
     function hide() { cursor.removeAttribute('data-state'); }
 
     viewport.addEventListener('pointerenter', function (e) {
       if (e.pointerType !== 'mouse' || isStatic()) return;
       // Start on the pointer, so it does not fly in from the corner
       gsap.set(cursor, { x: e.clientX, y: e.clientY });
+      aim(e.clientX);
       show();
     });
     viewport.addEventListener('pointermove', function (e) {
@@ -42,6 +49,7 @@
         gsap.set(cursor, { x: e.clientX, y: e.clientY });
         show();
       }
+      aim(e.clientX);
       moveX(e.clientX);
       moveY(e.clientY);
     });

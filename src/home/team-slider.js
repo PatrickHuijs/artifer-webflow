@@ -2,7 +2,7 @@
   TEAM SLIDER (Home). The CSS for this section lives in the section's embed in Webflow.
        Hooks: [data-team="component|track|item|prev|next"]. Loops through the Team CMS items (Show on Home, sorted by Order).
        Desktop shows five slots: the hiring card plus four people. Only when there are more people than visible slots does the row loop
-       (arrows and a click on the row step one portrait, drag by hand, autoplay every 3s, pauses on hover, while dragging, off-screen and in a hidden tab).
+       (arrows and a click on the row step one portrait, left half back and right half on, drag by hand, autoplay every 3s, pauses on hover, while dragging, off-screen and in a hidden tab).
        With four people or fewer it stays static: no clones, no autoplay, no drag, arrows hidden ([data-team-static] on the section).
        Needs GSAP (Site settings > Head). Arrow hover and the hiring card button hover ([data-button-hover]) live in Global Custom Code > Components.
 */
@@ -172,11 +172,12 @@
       }
       restart();
     }
-    // A plain click on the row (not a drag, not on a link) moves it on by one portrait, like the right arrow and the cursor promise
+    // A plain click on the row (not a drag, not on a link) moves it by one portrait, like the cursor promises: left half back, right half on
     viewport.addEventListener('click', function (e) {
       if (isStatic || wasDragged || e.button !== 0) return;
       if (e.target.closest && e.target.closest('a, button')) return;
-      step(1);
+      var r = viewport.getBoundingClientRect();
+      step(e.clientX < r.left + r.width / 2 ? -1 : 1);
       restart();
     });
     viewport.addEventListener('pointerup', endDrag);

@@ -16,6 +16,10 @@
 .team_cursor[data-state="visible" i] {
   opacity: 1;
 }
+/* Left half of the slider: the script sets data-direction="left" and the arrow points left */
+.team_cursor[data-direction="left" i] svg {
+  rotate: 180deg;
+}
 /* The viewport clips the sliding row on the sides only (clip-path on the class), so the portrait frame corners on the top and
    bottom lines stay whole. Horizontal page overflow is clipped by .page-wrapper.
    It reaches one divider line (Layout variable line/width-default) past the frame box, so the last portrait's line lies on the frame line */
