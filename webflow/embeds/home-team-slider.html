@@ -11,10 +11,10 @@
   cursor: auto;
 }
 /* Custom cursor (small yellow arrow square, script: src/home/team-cursor.js). The class holds the look and the hidden state;
-   the script sets data-state="visible" while a mouse is over the slider. The viewport hides the default cursor (cursor: none on the class) */
+   the script sets data-state="visible" while a mouse is over the slider. The viewport hides the default cursor (cursor: none on the class).
+   No scale on the cursor: GSAP moves it and would fold a CSS scale into its own transform */
 .team_cursor[data-state="visible" i] {
   opacity: 1;
-  scale: 1;
 }
 /* The viewport clips the sliding row on the sides only (clip-path on the class), so the portrait frame corners on the top and
    bottom lines stay whole. Horizontal page overflow is clipped by .page-wrapper.
