@@ -10,6 +10,5 @@ Reference copies of the code that is not part of the bundle. Editing these files
 | `embeds/home-*.html` | Code embed inside the section on Home | CSS that Webflow cannot do natively. CSS stays in Webflow |
 | `registered-head/line-snap.js` | Registered site script "LineSnap" 1.0.0 (head) | Sets `--line-snap` before first paint |
 | `registered-head/eyebrow-type.js` | Registered site script "EyebrowType" 1.0.0 (head) | Hides eyebrows before first paint, then types them in |
-| `registered-head/in-view.js` | Registered site script "InView" 3.0.0 (head) | Marks cards in view; kept next to the other two head scripts |
 
 Registered site scripts are hosted by Webflow and can only be changed through the Webflow API (they do not show in the Designer). Webflow serves them minified; the files here are the readable sources.

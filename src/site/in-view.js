@@ -1,5 +1,5 @@
 /* IN VIEW 3.0.0
-   Registered site script "InView" (header). CSS (active states) lives in Global Custom Code > Custom.
+   CSS (active states) lives in Global Custom Code > Custom.
    Middle of the screen (the mobile stand-in for hover): .step-card_component, .insight-card_component and .number-row_component
    get data-inview="true" while they cross the middle line of the viewport (a 2% band, so one card at a time) and "false" when they leave it,
    so their hover / open state plays in and out as you scroll. The CSS only uses this on mobile (max-width 767px).

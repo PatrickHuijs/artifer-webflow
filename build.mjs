@@ -12,6 +12,7 @@ const pkg = JSON.parse(await readFile('package.json', 'utf8'));
 // Each module starts itself and does nothing when its hooks are not on the page.
 const MODULES = [
   // Sitewide
+  'site/in-view',
   'site/insight-popup',
   // Home sections (top to bottom)
   'home/services',
