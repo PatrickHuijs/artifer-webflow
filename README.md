@@ -2,6 +2,8 @@
 
 All custom JavaScript of the Artifer website. The site is built in Webflow; this repo holds the scripts, Webflow holds the pages, the content and the CSS.
 
+**Updating the website itself** (text, CMS, new pages, publishing): see [DOCUMENTATION.md](DOCUMENTATION.md).
+
 ## How it reaches the site
 
 `npm run build` turns `src/` into two files in `dist/`. Webflow loads them through jsDelivr, pinned to one commit:

@@ -33,3 +33,23 @@ html.lenis,html.lenis body{height:auto}
 <script type="speculationrules">
 {"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/insights/*"}},{"not":{"selector_matches":"[data-insight-link], [target=_blank], [download]"}}]},"eagerness":"moderate"}]}
 </script>
+
+<!-- ANALYTICS: Umami Cloud, same website ID as the previous site, so the statistics continue in the same dashboard. Cookieless, no cookie banner. Counts on artifer.partners only (data-domains), never on staging. Waits until a prerendered page is really shown, so hovering a link is not counted as a visit. Buttons that link to Contact send the event "schedule-intro-click", as on the previous site -->
+<script>
+(function () {
+  function load() {
+    var s = document.createElement('script');
+    s.defer = true;
+    s.src = 'https://cloud.umami.is/script.js';
+    s.setAttribute('data-website-id', 'ce9d2dfa-a28b-4ef6-993e-367047a3489d');
+    s.setAttribute('data-domains', 'artifer.partners,www.artifer.partners');
+    document.head.appendChild(s);
+  }
+  if (document.prerendering) document.addEventListener('prerenderingchange', load, { once: true });
+  else load();
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('a.clickable_link[href$="/contact"]');
+    if (link && window.umami) window.umami.track('schedule-intro-click');
+  });
+})();
+</script>
